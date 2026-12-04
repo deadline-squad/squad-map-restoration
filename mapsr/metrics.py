@@ -1,6 +1,7 @@
-"""Image metrics over a boolean mask: PSNR, SSIM, edge F1 and the amount of fine detail."""
+"""Image metrics over a boolean mask: PSNR, SSIM, edge F1, the amount of fine detail and CIEDE2000 of cells."""
 import numpy as np
 from scipy import ndimage
+from skimage import color
 
 
 def psnr(a, b, mask):
@@ -41,3 +42,11 @@ def edge_f1(predicted, truth, mask, tolerance=1):
 def detail(rgb, mask):
     """Mean |Laplacian| of the luminance over the mask: the amount of fine detail."""
     return float(np.abs(ndimage.laplace(rgb.mean(-1)))[mask].mean())
+
+
+def colour_difference(a, b, mask, cell_px):
+    """Mean CIEDE2000 between two RGB images on square cells of `cell_px` (area means), over the cells wholly inside the mask."""
+    weight = ndimage.uniform_filter(mask.astype(np.float32), cell_px)[cell_px // 2::cell_px, cell_px // 2::cell_px]
+    mean = lambda v: ndimage.uniform_filter(v.astype(np.float32), (cell_px, cell_px, 0))[cell_px // 2::cell_px, cell_px // 2::cell_px]
+    inside = weight > 0.999
+    return float(color.deltaE_ciede2000(color.rgb2lab(mean(a) / 255), color.rgb2lab(mean(b) / 255))[inside].mean())

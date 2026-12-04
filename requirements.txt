@@ -2,3 +2,5 @@ numpy
 scipy
 pillow
 torch
+scikit-image
+lpips
