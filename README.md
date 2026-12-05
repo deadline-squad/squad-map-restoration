@@ -1,7 +1,13 @@
 # squad-map-restoration
 
+[![CI](https://github.com/deadline-squad/squad-map-restoration/actions/workflows/ci.yml/badge.svg)](https://github.com/deadline-squad/squad-map-restoration/actions/workflows/ci.yml)
+
 Guided x2 restoration of the whole-map minimap textures of Squad, trained on the finer textures the game ships for some of its
 layers.
+
+> **Status: research, not maintained.** The first model did not reach the quality needed to replace the in-game texture in a
+> map viewer (see [Results](#results)). The code, the method and the numbers are kept as a record. The evaluation tooling
+> (`mapsr.metrics`, `scripts/evaluate_render.py`) is still used to score finished map tiles against the game's own textures.
 
 ## Why
 
@@ -65,7 +71,23 @@ All of them derive from game assets and are not published here.
 Paths are set with `MAPSR_TEXTURES`, `MAPSR_TILES`, `MAPSR_MAPS`, `MAPSR_PAIRS` and `MAPSR_LAYER_API`
 (`mapsr/config.py`).
 
+## Repository layout
+
+| path | contents |
+|---|---|
+| `mapsr/config.py` | input paths from the `MAPSR_*` environment variables |
+| `mapsr/bc1.py` | BC1 (DXT1) decoder for the raw minimap textures |
+| `mapsr/data.py` | building and registering the `base` / `guide` / `truth` / `mask` pairs |
+| `mapsr/model.py` | the residual CNN |
+| `mapsr/train.py`, `mapsr/evaluate.py`, `mapsr/infer.py` | training, evaluation on held-out pairs, tiling a whole map |
+| `mapsr/metrics.py` | PSNR, SSIM, edge F1, detail ratio and CIEDE2000 over a mask |
+| `scripts/evaluate_render.py` | scores finished map tiles against the layers' own textures (LPIPS, SSIM, PSNR, edge F1, detail, CIEDE2000) |
+| `scripts/export_maps_json.mjs` | exports the map frames from SquadCalc's `maps.js` |
+| `tests/` | unit tests (no game data needed) |
+
 ## Use
+
+Python 3.12. A CUDA GPU speeds up training; tests and evaluation run on CPU.
 
 ```sh
 pip install -r requirements.txt
@@ -79,6 +101,24 @@ python -m mapsr.infer mutaha Mutaha_Minimap model.pt out/mutaha-hd --png preview
 
 `pairs.json` is a list of `{"slug", "base_name", "layer_name", "corners_cm": [x0, y0, x1, y1], "layer", "tag"}`;
 `corners_cm` are the layer's `MapTextureCorner0/1` in centimetres.
+
+Scoring finished tiles (for example a map viewer's own render) against the layers' textures:
+
+```sh
+MAPSR_TILES=<maptiles> MAPSR_MAPS=maps.json MAPSR_TEXTURES=<textures> MAPSR_PAIRS=<out> \
+python scripts/evaluate_render.py pairs.json <tile folder suffix> out.json
+```
+
+## Development
+
+```sh
+pip install ruff
+ruff check . && ruff format --check .
+python -m unittest discover -s tests
+```
+
+CI (`.github/workflows/ci.yml`) runs the same checks on every push to `main` and `dev` and on pull requests, with the CPU
+build of PyTorch.
 
 ## Limits
 

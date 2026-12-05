@@ -1,7 +1,5 @@
 import unittest
 
-import numpy as np
-
 from mapsr.bc1 import decode_bc1
 
 

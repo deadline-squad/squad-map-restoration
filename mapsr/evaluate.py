@@ -5,6 +5,7 @@
 Per set, for the bicubic baseline and the net: PSNR, SSIM, edge F1 against the truth (1 px tolerance) and the ratio of the
 mean |Laplacian| to the truth's (1.0 = the same amount of fine detail).
 """
+
 import sys
 
 import numpy as np
@@ -19,8 +20,11 @@ def report(name, base, predicted, truth, mask):
     truth_detail = detail(truth, mask)
     for label, image in (("bicubic", base), ("net", predicted)):
         f1, precision, recall = edge_f1(image, truth, mask)
-        print(f"  {name:26s} {label:8s} PSNR {psnr(image, truth, mask):5.2f}  SSIM {ssim(image, truth, mask):.4f}  "
-              f"edge F1 {f1:.3f} (P {precision:.3f} R {recall:.3f})  detail/truth {detail(image, mask) / truth_detail:.2f}", flush=True)
+        print(
+            f"  {name:26s} {label:8s} PSNR {psnr(image, truth, mask):5.2f}  SSIM {ssim(image, truth, mask):.4f}  "
+            f"edge F1 {f1:.3f} (P {precision:.3f} R {recall:.3f})  detail/truth {detail(image, mask) / truth_detail:.2f}",
+            flush=True,
+        )
 
 
 def main():

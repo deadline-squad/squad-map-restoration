@@ -1,4 +1,5 @@
 """Decoder of BC1 (DXT1) texture data, the format of the minimap textures of the game."""
+
 import numpy as np
 
 

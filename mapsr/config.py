@@ -1,4 +1,5 @@
 """Locations of the inputs and outputs, from environment variables (defaults are relative to the working directory)."""
+
 import json
 import os
 from functools import lru_cache

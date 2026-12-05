@@ -37,7 +37,7 @@ class Holdout(unittest.TestCase):
         train, validation = split_south(mask)
         cut = int(100 + 0.75 * (499 - 100))
         self.assertTrue(validation[cut:500].all() and not validation[:cut].any())
-        self.assertTrue(train[100:cut - 128].all() and not train[cut - 128:].any())
+        self.assertTrue(train[100 : cut - 128].all() and not train[cut - 128 :].any())
         self.assertFalse((train & validation).any())
 
     def test_centres_keep_the_patch_inside_the_mask(self):
