@@ -11,6 +11,7 @@ pixel:
 
     python -m mapsr.data pairs.json
 """
+
 import json
 import os
 import sys
@@ -47,7 +48,7 @@ def tile_mosaic(slug, zoom, x0, y0, x1, y1):
     """
     frame = config.load_maps()[slug]
     size_x, size_y = frame["size"]
-    pixels = 256 * 2 ** zoom
+    pixels = 256 * 2**zoom
     px = lambda x: (x - frame["min"][0]) / size_x * pixels
     py = lambda y: (y - frame["min"][1]) / size_y * pixels
     tx0, tx1 = int(px(x0) // 256), int(px(x1) // 256)
@@ -57,7 +58,9 @@ def tile_mosaic(slug, zoom, x0, y0, x1, y1):
         for ty in range(ty0, ty1 + 1):
             path = os.path.join(config.TILES, slug, str(zoom), f"{tx}_{ty}.webp")
             if os.path.exists(path):
-                mosaic[(ty - ty0) * 256:(ty - ty0 + 1) * 256, (tx - tx0) * 256:(tx - tx0 + 1) * 256] = np.asarray(Image.open(path).convert("RGB"))
+                mosaic[(ty - ty0) * 256 : (ty - ty0 + 1) * 256, (tx - tx0) * 256 : (tx - tx0 + 1) * 256] = np.asarray(
+                    Image.open(path).convert("RGB")
+                )
     origin = (frame["min"][0] + tx0 * 256 * size_x / pixels, frame["min"][1] + ty0 * 256 * size_y / pixels)
     return mosaic, origin, (size_x / pixels, size_y / pixels)
 
@@ -142,7 +145,7 @@ def build_pair(slug, base_name, layer_name, corners_cm, layer, tag):
     score, shift_x, shift_y = best
     base_grid = base_shifted(shift_x, shift_y, 1, Image.BICUBIC)
 
-    zoom = next(z for z in range(9) if size_x / (256 * 2 ** z) <= step[0])
+    zoom = next(z for z in range(9) if size_x / (256 * 2**z) <= step[0])
     mosaic, mosaic_origin, mosaic_step = tile_mosaic(slug, zoom, lx0, ly0, lx1, ly1)
     guide_grid = resample(mosaic, mosaic_origin, mosaic_step, origin, step, size, Image.BILINEAR)
 
@@ -153,8 +156,15 @@ def build_pair(slug, base_name, layer_name, corners_cm, layer, tag):
 
     os.makedirs(config.PAIRS, exist_ok=True)
     np.savez(os.path.join(config.PAIRS, f"{tag}.npz"), base=base_grid, guide=guide_grid, truth=truth_grid, mask=mask)
-    return {"tag": tag, "grid": size, "step_m": round(step[0], 4), "registration_corr": round(score, 3),
-            "shift_base_px": (shift_x, shift_y), "tile_zoom": zoom, "mask_px": int(mask.sum())}
+    return {
+        "tag": tag,
+        "grid": size,
+        "step_m": round(step[0], 4),
+        "registration_corr": round(score, 3),
+        "shift_base_px": (shift_x, shift_y),
+        "tile_zoom": zoom,
+        "mask_px": int(mask.sum()),
+    }
 
 
 if __name__ == "__main__":
