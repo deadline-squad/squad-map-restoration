@@ -1,6 +1,6 @@
 # squad-minimap-superres
 
-[![CI](https://github.com/deadline-squad/squad-minimap-superres/actions/workflows/ci.yml/badge.svg)](https://github.com/deadline-squad/squad-minimap-superres/actions/workflows/ci.yml)
+[![CI](https://github.com/seregatipich/squad-minimap-superres/actions/workflows/ci.yml/badge.svg)](https://github.com/seregatipich/squad-minimap-superres/actions/workflows/ci.yml)
 
 Guided x2 restoration of the whole-map minimap textures of Squad, trained on the finer textures the game ships for some of its
 layers.
