@@ -6,6 +6,7 @@ Per pixel of the z5 grid the net gets the whole-map texture (bicubic x2 to 8192 
 `<out dir>/meta.json` follows the tile folders of the Detailed layer. The folder is written next to its final name and
 swapped in when complete.
 """
+
 import argparse
 import json
 import os
@@ -20,13 +21,18 @@ from .data import load_texture, tile_mosaic
 from .model import Net, device, restore
 
 GRID = 8192  # zoom 5: 256 * 2 ** 5 px over the map frame
-SOURCES = "the game's whole-map minimap texture restored with the geometry of the Detailed tiles by a net trained on Seed layer textures of the game"
+SOURCES = (
+    "the game's whole-map minimap texture restored with the geometry of the Detailed tiles"
+    " by a net trained on Seed layer textures of the game"
+)
 
 
 def zoom5_guide(slug):
     """The Detailed tiles of zoom 5 over the whole map frame: (8192, 8192, 3)."""
     frame = config.load_maps()[slug]
-    mosaic, _, _ = tile_mosaic(slug, 5, frame["min"][0], frame["min"][1], frame["min"][0] + frame["size"][0] - 1e-6, frame["min"][1] + frame["size"][1] - 1e-6)
+    mosaic, _, _ = tile_mosaic(
+        slug, 5, frame["min"][0], frame["min"][1], frame["min"][0] + frame["size"][0] - 1e-6, frame["min"][1] + frame["size"][1] - 1e-6
+    )
     return mosaic[:GRID, :GRID]
 
 
@@ -38,7 +44,7 @@ def write_tiles(image, folder, quality=90):
         os.makedirs(os.path.join(folder, str(zoom)), exist_ok=True)
         for tx in range(count):
             for ty in range(count):
-                tile = level[ty * 256:(ty + 1) * 256, tx * 256:(tx + 1) * 256]
+                tile = level[ty * 256 : (ty + 1) * 256, tx * 256 : (tx + 1) * 256]
                 Image.fromarray(tile).save(os.path.join(folder, str(zoom), f"{tx}_{ty}.webp"), quality=quality, method=4)
         if zoom:
             level = level.reshape(level.shape[0] // 2, 2, level.shape[1] // 2, 2, 3).mean((1, 3)).astype(np.uint8)
@@ -66,10 +72,21 @@ def main():
     temporary = args.out + ".tmp"
     write_tiles(restored, temporary)
     meta = {
-        "map": args.slug, "style": "hd", "tileSize": 256, "minNativeZoom": 0, "maxNativeZoom": 5,
+        "map": args.slug,
+        "style": "hd",
+        "tileSize": 256,
+        "minNativeZoom": 0,
+        "maxNativeZoom": 5,
         "metresPerPixel": round(frame["size"][0] / GRID, 4),
-        "bounds_m": {"min_x": frame["min"][0], "max_x": frame["min"][0] + frame["size"][0], "min_y": frame["min"][1], "max_y": frame["min"][1] + frame["size"][1]},
-        "url": "{z}/{x}_{y}.webp", "sources": SOURCES, "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "bounds_m": {
+            "min_x": frame["min"][0],
+            "max_x": frame["min"][0] + frame["size"][0],
+            "min_y": frame["min"][1],
+            "max_y": frame["min"][1] + frame["size"][1],
+        },
+        "url": "{z}/{x}_{y}.webp",
+        "sources": SOURCES,
+        "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
     with open(os.path.join(temporary, "meta.json"), "w") as handle:
         json.dump(meta, handle, indent=1)

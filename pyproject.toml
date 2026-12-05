@@ -1,0 +1,23 @@
+[project]
+name = "mapsr"
+version = "0.1.0"
+description = "Guided x2 restoration of Squad whole-map minimap textures, trained on the finer Seed/Skirmish layer textures."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["numpy", "scipy", "pillow", "torch", "scikit-image", "lpips"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["mapsr"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "RUF"]
+# E731: one-line lambdas name small array helpers; RUF046: int(round(x)) is kept because x is a NumPy float.
+ignore = ["E731", "RUF046"]

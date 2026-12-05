@@ -5,6 +5,7 @@
 `--hold <tag>`: the southern quarter of that pair's play area (with a 128 px gap) is kept out of training and used for
 validation. `--val <tag>,...`: whole pairs that are never trained on.
 """
+
 import argparse
 import os
 import time
@@ -33,7 +34,7 @@ def split_south(mask):
     rows = np.where(mask.any(1))[0]
     cut = int(rows.min() + 0.75 * (rows.max() - rows.min()))
     train, validation = mask.copy(), mask.copy()
-    train[cut - HOLDOUT_GAP:] = False
+    train[cut - HOLDOUT_GAP :] = False
     validation[:cut] = False
     return train, validation
 
@@ -79,8 +80,11 @@ def evaluate(net, name, pair, mask):
     truth = pair["truth"][y0:y1, x0:x1].astype(np.float32)
     base = pair["base"][y0:y1, x0:x1].astype(np.float32)
     predicted = restore(net, pair["base"], pair["guide"], (y0, y1, x0, x1))
-    print(f"  {name:28s} bicubic PSNR {psnr(base, truth, region):5.2f} SSIM {ssim(base, truth, region):.4f} | "
-          f"net PSNR {psnr(predicted, truth, region):5.2f} SSIM {ssim(predicted, truth, region):.4f}", flush=True)
+    print(
+        f"  {name:28s} bicubic PSNR {psnr(base, truth, region):5.2f} SSIM {ssim(base, truth, region):.4f} | "
+        f"net PSNR {psnr(predicted, truth, region):5.2f} SSIM {ssim(predicted, truth, region):.4f}",
+        flush=True,
+    )
     return predicted, (y0, x0)
 
 
@@ -128,7 +132,11 @@ def main():
         step += 1
         if time.time() - last_report > 120:
             last_report = time.time()
-            print(f"step {step} {step / (time.time() - started):.1f} it/s loss {loss.item():.4f} l1 {colour.item():.4f} lr {learning_rate:.2e}", flush=True)
+            print(
+                f"step {step} {step / (time.time() - started):.1f} it/s"
+                f" loss {loss.item():.4f} l1 {colour.item():.4f} lr {learning_rate:.2e}",
+                flush=True,
+            )
     torch.save(net.state_dict(), args.out)
     print(f"trained {step} steps in {(time.time() - started) / 60:.1f} min", flush=True)
 
@@ -144,7 +152,9 @@ def main():
             height, width = predicted.shape[:2]
             window = (slice(max(height // 2 - 250, 0), height // 2 + 250), slice(max(width // 2 - 250, 0), width // 2 + 250))
             region = (slice(y0, y0 + height), slice(x0, x0 + width))
-            row = np.concatenate([pair["base"][region][window], np.clip(predicted[window], 0, 255).astype(np.uint8), pair["truth"][region][window]], 1)
+            row = np.concatenate(
+                [pair["base"][region][window], np.clip(predicted[window], 0, 255).astype(np.uint8), pair["truth"][region][window]], 1
+            )
             Image.fromarray(row).save(os.path.join(args.shots, f"{name}.png"))
 
 

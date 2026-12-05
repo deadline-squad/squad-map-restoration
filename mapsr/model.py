@@ -1,4 +1,5 @@
 """The restoration net and its tiled application."""
+
 import numpy as np
 import torch
 import torch.nn as nn
@@ -53,6 +54,6 @@ def restore(net, base, guide, box=None, tile=384, pad=24):
             tensor = torch.from_numpy(x).to(where).permute(2, 0, 1)[None].float() / 255
             predicted = net(tensor)[0].permute(1, 2, 0).clamp(0, 1).cpu().numpy()
             h, w = min(ty + tile, y1) - ty, min(tx + tile, x1) - tx
-            out[ty - y0:ty - y0 + h, tx - x0:tx - x0 + w] = predicted[ty - ya:ty - ya + h, tx - xa:tx - xa + w] * 255
+            out[ty - y0 : ty - y0 + h, tx - x0 : tx - x0 + w] = predicted[ty - ya : ty - ya + h, tx - xa : tx - xa + w] * 255
     net.train(was_training)
     return out

@@ -38,6 +38,7 @@ class Metrics(unittest.TestCase):
 
     def test_blur_loses_edges_and_detail(self):
         from scipy import ndimage
+
         image, mask = picture(), np.ones((64, 64), bool)
         blurred = ndimage.gaussian_filter(image, (3, 3, 0))
         self.assertLess(ssim(blurred, image, mask), 0.99)
